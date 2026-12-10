@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\stjernekig\Client;
 
+use Drupal\Component\Utility\UrlHelper;
 use Drupal\stjernekig\Media\VideoSource;
 
 /**
@@ -78,8 +79,8 @@ final class ApodParser {
       mediaType: $mediaType,
       imageUrl: $imageUrl,
       videoUrl: $videoUrl,
-      sourceUrl: (string) ($item['link'] ?? ''),
-      legacyUrl: $legacy,
+      sourceUrl: UrlHelper::stripDangerousProtocols((string) ($item['link'] ?? '')),
+      legacyUrl: UrlHelper::stripDangerousProtocols($legacy),
       remoteId: (int) ($item['id'] ?? 0),
       modified: isset($item['modified_gmt']) ? (string) $item['modified_gmt'] : NULL,
     );
@@ -179,7 +180,7 @@ final class ApodParser {
       if (!preg_match('/href\s*=\s*"([^"]*)"/i', $m[0], $h)) {
         return '';
       }
-      $href = $this->rewriteLink(html_entity_decode($h[1]));
+      $href = UrlHelper::stripDangerousProtocols($this->rewriteLink(html_entity_decode($h[1])));
       return '<a href="' . htmlspecialchars($href, ENT_QUOTES, 'UTF-8') . '" rel="noopener">';
     }, $html) ?? $html;
     // Drop closing anchors whose opening tag was removed above.

@@ -307,7 +307,7 @@ final class ArchiveController extends ControllerBase {
    * Route /apod/search?q=: substring search.
    */
   public function search(Request $request): array {
-    $keywords = trim((string) $request->query->get('q', ''));
+    $keywords = mb_substr(trim((string) $request->query->get('q', '')), 0, 128);
     $perPage = $this->archive->itemsPerPage();
     $build = [
       '#cache' => self::LIST_CACHE,
