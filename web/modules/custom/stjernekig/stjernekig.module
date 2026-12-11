@@ -14,14 +14,15 @@ use Drupal\file\FileInterface;
 use Drupal\image\Entity\ImageStyle;
 use Drupal\node\NodeInterface;
 use Drupal\stjernekig\Importer\ApodImporter;
+use Drupal\stjernekig\Importer\ImportSchedule;
 use Drupal\stjernekig\Media\VideoSource;
 use Drupal\Core\StringTranslation\ByteSizeMarkup;
 
 /**
  * Implements hook_cron().
  *
- * Queues today and yesterday (NASA publishes just after midnight US Eastern)
- * plus any recent gaps. The queue worker skips dates that already exist.
+ * Queues the recent dates the archive lacks; ImportSchedule decides which are
+ * due. The queue worker skips dates that already exist.
  */
 function stjernekig_cron(): void {
   $config = \Drupal::config('stjernekig.settings');
@@ -34,24 +35,16 @@ function stjernekig_cron(): void {
   /** @var \Drupal\stjernekig\Importer\ApodImporter $importer */
   $importer = \Drupal::service('stjernekig.importer');
 
-  $today = date('Y-m-d');
-  $from = date('Y-m-d', strtotime("-$lookback days"));
-  $candidates = $archive->missingDates($from, $today);
-  $known = $importer->knownMissing();
-  // Re-check known-empty days only once a week; APOD occasionally backfills.
-  $candidates = array_filter($candidates, fn (string $d) => !isset($known[$d]) || $known[$d] < time() - 7 * 86400);
-
-  // Do not pile up duplicates if the source has been down for a while.
-  $recent = (array) $state->get('stjernekig.cron_queued', []);
-  $recent = array_filter($recent, fn (int $t) => $t > time() - 6 * 3600);
-  foreach ($candidates as $date) {
-    if (isset($recent[$date])) {
-      continue;
-    }
+  $now = time();
+  $from = date('Y-m-d', strtotime("-$lookback days", $now));
+  $queued = (array) $state->get('stjernekig.cron_queued', []);
+  $queued = array_filter($queued, fn (int $t) => $t > $now - ImportSchedule::QUEUED_TTL_SECONDS);
+  $due = ImportSchedule::due($archive->missingDates($from, date('Y-m-d', $now)), $importer->knownMissing(), $queued, $now);
+  foreach ($due as $date) {
     $queue->createItem(['date' => $date]);
-    $recent[$date] = time();
+    $queued[$date] = $now;
   }
-  $state->set('stjernekig.cron_queued', $recent);
+  $state->set('stjernekig.cron_queued', $queued);
 }
 
 /**

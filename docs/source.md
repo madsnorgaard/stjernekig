@@ -65,3 +65,7 @@ skipped days since. When the source confirms it has nothing for a date, the
 date is remembered in state (`stjernekig.known_missing`) so cron and
 `fill-gaps` do not keep asking. Cron re-checks known-empty days once a week
 in case NASA backfills; `drush stjernekig:forget-missing` clears the list.
+
+Today and the two days before it are the exception: NASA publishes just after
+midnight US Eastern, hours after cron first asks for the new date, so an empty
+answer for those days only means "not yet" and cron asks again on its next run.
