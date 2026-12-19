@@ -12,6 +12,8 @@ updates:
           - "drupal/core*"
       dev-tools:
         dependency-type: development
+        exclude-patterns:
+          - "drupal/core*"
     ignore:
       # A Drupal major is a planned upgrade, never a Dependabot merge.
       - dependency-name: "drupal/core*"

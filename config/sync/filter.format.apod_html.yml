@@ -17,7 +17,7 @@ filters:
     status: true
     weight: -10
     settings:
-      allowed_html: '<a href hreflang rel target> <em> <strong> <b> <i> <br> <p> <sub> <sup> <cite>'
+      allowed_html: '<a href hreflang rel target> <b> <br> <cite> <em> <i> <p> <strong> <sub> <sup>'
       filter_html_help: false
       filter_html_nofollow: false
   filter_htmlcorrector:
