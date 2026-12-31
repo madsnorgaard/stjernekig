@@ -18,6 +18,9 @@ updates:
       # A Drupal major is a planned upgrade, never a Dependabot merge.
       - dependency-name: "drupal/core*"
         update-types: ["version-update:semver-major"]
+      # Drush 15 drops the drush binary that deploy.yml calls, and custom commands.
+      - dependency-name: "drush/drush"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: docker
     directory: /docker
